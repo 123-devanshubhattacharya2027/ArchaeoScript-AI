@@ -228,11 +228,30 @@ The project was planned and executed in a structured 20-day sprint model to supp
 - Configure LabelImg / Roboflow-based annotation workflow
 - Create bounding box labels for script symbols and glyphs
 - Standardize dataset labeling for YOLOv8 compatibility
+- Place source images and matching YOLO `.txt` labels in mirrored directory trees, then prepare the split:
+  ```powershell
+  python src\utils\prepare_yolo_dataset.py --images-dir data\annotations\images --labels-dir data\annotations\labels
+  ```
+- The script checks that each image has a non-empty, valid YOLO label before copying any pairs; missing or invalid labels are reported. On a successful rerun, prior generated image and label files in the split folders are replaced.
+- The output layout is `data\yolo_dataset\train\images`, `train\labels`, `val\images`, and `val\labels`.
 
 #### Day 7: YOLOv8 Dataset Configuration
 - Prepare dataset YAML files
 - Configure training, validation, and testing splits
 - Build training pipeline structure for glyph detection
+- `data/yolo_dataset/data.yaml` points to the `train/images` and `val/images` folders and defines `indus_sign` and `brahmi_char`.
+- Validate the dataset and initialize the pretrained model without training:
+  ```powershell
+  python src\models\train_yolo.py --dry-run
+  ```
+- Train with configurable defaults (`100` epochs, image size `640`, batch `16`):
+  ```powershell
+  python src\models\train_yolo.py --epochs 100 --imgsz 640 --batch 16
+  ```
+- Preview validation detections (saved to `outputs\detections`):
+  ```powershell
+  python src\models\detect_symbols.py
+  ```
 
 #### Day 8: YOLOv8 Training Execution
 - Train YOLOv8 for symbol and motif detection
@@ -255,6 +274,8 @@ The project was planned and executed in a structured 20-day sprint model to supp
 - Create backend project structure
 - Set up API routes and Pydantic models
 - Add image upload endpoint for inscription analysis
+- The upload API is implemented in `backend/main.py`; health and analysis response schemas are in `backend/schemas.py`.
+- Start the development server from the repository root with `python backend\main.py` or `python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000`.
 
 #### Day 12: YOLOv8 and OpenCV Inference inside API
 - Connect preprocessing and detection pipeline with FastAPI
@@ -270,6 +291,7 @@ The project was planned and executed in a structured 20-day sprint model to supp
 - Build the user interface for image upload and analysis
 - Display input image, detected symbols, and similarity matches
 - Add research-friendly result cards and output visualization
+- The interactive frontend is available at `frontend/app.py`; run `streamlit run frontend\app.py` from the repository root.
 
 #### Day 15: Frontend-Backend Connectivity
 - Connect Streamlit frontend with FastAPI API
@@ -431,9 +453,8 @@ APP_ENV=development
 ```
 
 ### 7.5 Run the FastAPI Backend
-```bash
-cd backend/app
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```powershell
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 The backend API will be available at:
@@ -441,9 +462,8 @@ The backend API will be available at:
 - API docs: http://localhost:8000/docs
 
 ### 7.6 Run the Streamlit Frontend
-```bash
-cd frontend
-streamlit run app.py
+```powershell
+streamlit run frontend\app.py
 ```
 
 The frontend interface will be available at:

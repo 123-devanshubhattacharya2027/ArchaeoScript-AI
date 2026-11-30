@@ -39,6 +39,9 @@ logs/
 *.safetensors
 runs/
 wandb/
+outputs/detections/
+outputs/uploads/
+outputs/api_previews/
 
 # Local datasets and generated processing output
 data/raw/
