@@ -1,0 +1,7 @@
+path: data/yolo_dataset
+train: train/images
+val: val/images
+
+names:
+  - indus_sign
+  - brahmi_char
